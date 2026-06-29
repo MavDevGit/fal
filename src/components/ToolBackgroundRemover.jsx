@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { Box, Typography, Button, Grid, Card, CardMedia, CardContent, CardActions, CircularProgress, IconButton } from '@mui/material';
 import { CloudUpload, Download, Close } from '@mui/icons-material';
 import { fal } from '@fal-ai/client';
+import JSZip from 'jszip';
 
 function fileToDataUrl(file) {
   return new Promise((resolve, reject) => {
@@ -15,6 +16,7 @@ function fileToDataUrl(file) {
 export default function ToolBackgroundRemover() {
   const [files, setFiles] = useState([]);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isZipping, setIsZipping] = useState(false);
   const fileInputRef = useRef(null);
 
   const handleFileSelect = async (event) => {
@@ -98,6 +100,41 @@ export default function ToolBackgroundRemover() {
     }
   };
 
+  const handleDownloadAll = async () => {
+    const completedFiles = files.filter(f => f.status === 'done' && f.resultUrl);
+    if (completedFiles.length === 0) return;
+
+    setIsZipping(true);
+    try {
+      const zip = new JSZip();
+      
+      await Promise.all(completedFiles.map(async (item, idx) => {
+        const response = await fetch(item.resultUrl);
+        const blob = await response.blob();
+        
+        const cleanName = item.file.name.replace(/\.[^/.]+$/, "");
+        const filename = `nobg_${cleanName}_${idx + 1}.png`;
+        
+        zip.file(filename, blob);
+      }));
+
+      const content = await zip.generateAsync({ type: 'blob' });
+      const localUrl = URL.createObjectURL(content);
+      const a = document.createElement('a');
+      a.href = localUrl;
+      a.download = `nobg_batch_${Date.now()}.zip`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(localUrl);
+    } catch (e) {
+      console.error("Zip error:", e);
+      alert("Error al generar el archivo ZIP.");
+    } finally {
+      setIsZipping(false);
+    }
+  };
+
   return (
     <Box>
       <Box sx={{ border: 1, borderStyle: 'dashed', borderColor: 'divider', borderRadius: 2, p: 4, textAlign: 'center', mb: 3, bgcolor: 'background.paper', cursor: 'pointer', '&:hover': { opacity: 0.72 } }} onClick={() => fileInputRef.current?.click()}>
@@ -107,8 +144,20 @@ export default function ToolBackgroundRemover() {
         <input type="file" multiple hidden ref={fileInputRef} onChange={handleFileSelect} accept="image/*" />
       </Box>
 
-      <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 3 }}>
-        <Button variant="contained" color="primary" disabled={files.length === 0 || isProcessing} onClick={handleStartBatch}>
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, mb: 3 }}>
+        {files.some(f => f.status === 'done') && (
+          <Button 
+            variant="contained" 
+            color="success" 
+            disabled={isZipping || isProcessing} 
+            onClick={handleDownloadAll} 
+            startIcon={isZipping ? <CircularProgress size={20} color="inherit" /> : <Download />}
+            size="large"
+          >
+            {isZipping ? 'Comprimiendo ZIP...' : `Descargar Todas (${files.filter(f => f.status === 'done').length} ZIP)`}
+          </Button>
+        )}
+        <Button variant="contained" color="primary" disabled={files.length === 0 || isProcessing} onClick={handleStartBatch} size="large">
           {isProcessing ? 'Procesando...' : 'Iniciar Eliminación de Fondos'}
         </Button>
       </Box>

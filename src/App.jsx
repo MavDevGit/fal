@@ -5,12 +5,14 @@ import { fal } from '@fal-ai/client';
 
 import ToolUpscaler from './components/ToolUpscaler';
 import ToolBackgroundRemover from './components/ToolBackgroundRemover';
+import ToolOutpainting from './components/ToolOutpainting';
 
 const drawerWidth = 280;
 
 export default function App() {
   const [activeTool, setActiveTool] = useState('upscaler');
   const [apiKey, setApiKey] = useState('');
+  const [geminiApiKey, setGeminiApiKey] = useState('');
   const [snackMessage, setSnackMessage] = useState('');
   
   // Theme state
@@ -205,14 +207,21 @@ export default function App() {
       setApiKey(savedKey);
       fal.config({ credentials: savedKey });
     }
+    const savedGeminiKey = localStorage.getItem('gemini_api_key');
+    if (savedGeminiKey) {
+      setGeminiApiKey(savedGeminiKey);
+    }
   }, []);
 
   const handleSaveKey = () => {
     if (apiKey.trim()) {
       localStorage.setItem('fal_api_key', apiKey.trim());
       fal.config({ credentials: apiKey.trim() });
-      setSnackMessage('API Key guardada correctamente.');
     }
+    if (geminiApiKey.trim()) {
+      localStorage.setItem('gemini_api_key', geminiApiKey.trim());
+    }
+    setSnackMessage('API Keys guardadas correctamente.');
   };
 
   const renderTool = () => {
@@ -221,6 +230,8 @@ export default function App() {
         return <ToolUpscaler />;
       case 'bg_remover':
         return <ToolBackgroundRemover />;
+      case 'outpainting':
+        return <ToolOutpainting />;
       default:
         return <ToolUpscaler />;
     }
@@ -235,7 +246,7 @@ export default function App() {
             <Typography variant="h6" noWrap component="div">
               {activeTool === 'upscaler' ? 'SeedVR2 Upscaler' : 'Bria Background Remover'}
             </Typography>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
               <IconButton sx={{ ml: 1 }} onClick={toggleColorMode} color="inherit">
                 {theme.palette.mode === 'dark' ? <Brightness7 /> : <Brightness4 />}
               </IconButton>
@@ -246,7 +257,15 @@ export default function App() {
               placeholder="fal.ai API Key" 
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
-              sx={{ width: 200 }}
+              sx={{ width: 140 }}
+            />
+            <TextField 
+              size="small" 
+              type="password" 
+              placeholder="Gemini API Key" 
+              value={geminiApiKey}
+              onChange={(e) => setGeminiApiKey(e.target.value)}
+              sx={{ width: 140 }}
             />
             <Button variant="contained" color="primary" onClick={handleSaveKey}>Guardar</Button>
           </Box>
@@ -281,6 +300,12 @@ export default function App() {
             <ListItemButton selected={activeTool === 'bg_remover'} onClick={() => setActiveTool('bg_remover')}>
               <ListItemIcon><Wallpaper color={activeTool === 'bg_remover' ? 'primary' : 'inherit'} /></ListItemIcon>
               <ListItemText primary="Background Remover" secondary="Bria RMBG 2.0" />
+            </ListItemButton>
+          </ListItem>
+          <ListItem disablePadding>
+            <ListItemButton selected={activeTool === 'outpainting'} onClick={() => setActiveTool('outpainting')}>
+              <ListItemIcon><AutoFixHigh color={activeTool === 'outpainting' ? 'primary' : 'inherit'} /></ListItemIcon>
+              <ListItemText primary="Image Outpainting" secondary="Kontext Max" />
             </ListItemButton>
           </ListItem>
         </List>

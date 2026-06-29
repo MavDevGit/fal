@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { Box, Typography, Button, Grid, Card, CardMedia, CardContent, CardActions, Select, MenuItem, Switch, FormControlLabel, CircularProgress, IconButton, Slider, FormControl, InputLabel, Divider, Stack, Tooltip } from '@mui/material';
 import { CloudUpload, Download, Close, InfoOutlined } from '@mui/icons-material';
 import { fal } from '@fal-ai/client';
+import JSZip from 'jszip';
 
 function fileToDataUrl(file) {
   return new Promise((resolve, reject) => {
@@ -68,6 +69,7 @@ export default function ToolUpscaler() {
   const [noiseScale, setNoiseScale] = useState(0.1);
   const [outputFormat, setOutputFormat] = useState('png');
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isZipping, setIsZipping] = useState(false);
   const fileInputRef = useRef(null);
 
   const handleFileSelect = async (event) => {
@@ -175,6 +177,42 @@ export default function ToolUpscaler() {
       URL.revokeObjectURL(localUrl);
     } catch (e) {
       alert("Error al descargar la imagen.");
+    }
+  };
+
+  const handleDownloadAll = async () => {
+    const completedFiles = files.filter(f => f.status === 'done' && f.resultUrl);
+    if (completedFiles.length === 0) return;
+
+    setIsZipping(true);
+    try {
+      const zip = new JSZip();
+      
+      await Promise.all(completedFiles.map(async (item, idx) => {
+        const response = await fetch(item.resultUrl);
+        const blob = await response.blob();
+        
+        const originalNameWithoutExt = item.file.name.substring(0, item.file.name.lastIndexOf('.')) || item.file.name;
+        const downloadExt = (outputFormat === 'jpeg') ? 'jpg' : outputFormat;
+        const filename = `upscaled_${originalNameWithoutExt}_${idx + 1}.${downloadExt}`;
+        
+        zip.file(filename, blob);
+      }));
+
+      const content = await zip.generateAsync({ type: 'blob' });
+      const localUrl = URL.createObjectURL(content);
+      const a = document.createElement('a');
+      a.href = localUrl;
+      a.download = `upscaled_batch_${Date.now()}.zip`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(localUrl);
+    } catch (e) {
+      console.error("Zip error:", e);
+      alert("Error al generar el archivo ZIP.");
+    } finally {
+      setIsZipping(false);
     }
   };
 
@@ -287,7 +325,19 @@ export default function ToolUpscaler() {
         </Box>
       </Card>
 
-      <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 3 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, mb: 3 }}>
+        {files.some(f => f.status === 'done') && (
+          <Button 
+            variant="contained" 
+            color="success" 
+            disabled={isZipping || isProcessing} 
+            onClick={handleDownloadAll} 
+            startIcon={isZipping ? <CircularProgress size={20} color="inherit" /> : <Download />}
+            size="large"
+          >
+            {isZipping ? 'Comprimiendo ZIP...' : `Descargar Todas (${files.filter(f => f.status === 'done').length} ZIP)`}
+          </Button>
+        )}
         <Button variant="contained" color="primary" disabled={files.length === 0 || isProcessing} onClick={handleStartBatch} size="large">
           {isProcessing ? 'Procesando...' : 'Iniciar Upscale Lote'}
         </Button>
