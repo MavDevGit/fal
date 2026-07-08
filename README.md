@@ -1,80 +1,134 @@
-# Fal.ai Studio
+# Fal.ai Studio — AI Multimedia Suite (Native Multiplatform)
 
-![React](https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB)
-![Vite](https://img.shields.io/badge/vite-%23646CFF.svg?style=for-the-badge&logo=vite&logoColor=white)
-![MUI](https://img.shields.io/badge/MUI-%230081CB.svg?style=for-the-badge&logo=mui&logoColor=white)
+![Flutter](https://img.shields.io/badge/Flutter-02569B?style=for-the-badge&logo=flutter&logoColor=white)
+![Dart](https://img.shields.io/badge/Dart-0175C2?style=for-the-badge&logo=dart&logoColor=white)
+![Windows](https://img.shields.io/badge/Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white)
+![Android](https://img.shields.io/badge/Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)
+![Design](https://img.shields.io/badge/UI%2FUX-Sleek_Hybrid_Adaptive-14C38E?style=for-the-badge)
 
-Fal.ai Studio es una aplicación web moderna construida con React, Vite y Material-UI que proporciona una interfaz gráfica para interactuar con los potentes modelos de inteligencia artificial de [fal.ai](https://fal.ai).
+**Fal.ai Studio** es una suite de vanguardia de procesamiento y generación de imágenes por Inteligencia Artificial de calidad profesional, desarrollada en **Flutter 3.24+** con una arquitectura de interfaz **Híbrida Adaptable (Responsive + Adaptive)** de una sola base de código para **Escritorio (Windows Desktop PC)** y **Dispositivos Móviles (Android)**.
 
-## 🚀 Características
+---
 
-- **Image Upscaler**: Mejora la resolución y calidad de las imágenes (utilizando modelos como SeedVR).
-- **Background Remover**: Elimina el fondo de las imágenes automáticamente utilizando el modelo Bria RMBG 2.0.
-- **Gestión de API Key integrada**: Ingresa y guarda tu API Key de Fal.ai directamente desde la interfaz de usuario de forma segura (se almacena localmente en el navegador).
-- **Soporte de Temas**: Interfaz con modo claro y oscuro, recordando la preferencia del usuario.
-- **Diseño Responsivo**: Experiencia de usuario pulida y moderna gracias a Material-UI.
+## 🌟 Novedades y Arquitectura Híbrida Adaptable (Fases 1 & 2)
 
-## 🛠️ Tecnologías Utilizadas
+La interfaz ha sido rediseñada para ofrecer una experiencia estética premium al estilo de las mejores aplicaciones modernas (*ChatGPT, Linear, Vercel, Topaz Photo AI*):
 
-- **Frontend Framework**: React 19
-- **Build Tool**: Vite
-- **UI Library**: Material-UI (MUI) v9
-- **API Client**: `@fal-ai/client`
+### 🖥️ Modo Escritorio (Dual-Pane / Split Studio)
+Cuando la aplicación detecta una pantalla de escritorio amplia (`>= 900px` de ancho):
+- **Panel Lateral Fijo (`280px`):** Navegación profesional constante con gestión en tiempo real del estado de API Keys y cambio instantáneo de tema.
+- **División de Trabajo en 2 Columnas (`Split Studio`):**
+  - **Columna de Controles (`440px`):** Todos los selectores y parámetros de IA (sliders de factor, ruido, márgenes, prompts) agrupados de manera ergonómica a la izquierda sin ocultar el lienzo.
+  - **Lienzo de Trabajo Expandido (`Expanded`):** Área dedicada en el lado derecho con comparación visual interactiva en tiempo real (*Original vs Resultado IA*).
+- **Drag & Drop Nativo de Windows (`desktop_drop`):** Permite arrastrar y soltar cualquier fotografía o carpeta directamente desde el Explorador de archivos de Windows al lienzo para iniciar su procesamiento de inmediato.
 
-## ⚙️ Requisitos Previos
+### 📱 Modo Móvil (One-Handed Mobile First)
+Cuando la aplicación se ejecuta en un smartphone o tablet vertical (`< 900px`):
+- **Menú Lateral Retráctil (`Navigation Drawer`):** El panel se convierte automáticamente en un menú deslizable accesible desde la barra superior.
+- **Diseño en Columna Central Adaptativo:** Todos los controles (`ModernSlider`, `ModernSegmentedControl`, `ModernUploadArea`) y la previsualización del lienzo se apilan verticalmente, centrados con `max-width: 820px` y amplias áreas de pulsación para operar fácilmente con una sola mano.
 
-- Node.js (se recomienda la versión LTS más reciente)
-- Una cuenta en [fal.ai](https://fal.ai) para obtener tu API Key.
+### 🎨 Sistema de Temas Dinámicos (Light Clean vs Dark Cyber)
+- **Modo Claro Moderno (`Light Mode`):** Fondo gris ultra limpio `#F6F7F9` para maximizar el contraste y el descanso visual en entornos iluminados, con tarjetas blancas puras y sombras suaves (`AppShadows.modernCardLight`).
+- **Modo Oscuro Cyber (`Dark Obsidian`):** Fondo azul/negro obsidiana profundo `#0A0E17` con iluminación de acento en esmeralda/menta (`#14C38E`) y tarjetas translúcidas efecto cristal (`#131C2E`).
 
-## 📦 Instalación
+---
 
-1. Clona este repositorio:
-   ```bash
-   git clone https://github.com/MavDevGit/fal.git
-   cd fal
+## 🛠️ Herramientas de IA Integradas en la Suite
+
+1. **🚀 SeedVR2 Upscaler (Escalado de Calidad Ultra HD)**
+   - Multiplicación de resolución (`2x`, `4x`, `8x`, `10x`) o escalado por ancho exacto en píxeles.
+   - Control de factor de mitigación de ruido y nitidez para restaurar fotos antiguas o imágenes comprimidas sin pérdida de detalles.
+
+2. **🪄 Bria Background Remover (RMBG 2.0)**
+   - Eliminación instantánea y precisa del fondo con recorte limpio de bordes difíciles (cabello, texturas, semitransparencias).
+   - Previsualización en cuadrícula de transparencia con descarga instantánea en formato PNG de alta calidad.
+
+3. **🌌 Kontext Image Outpainting (Expansión Inteligente)**
+   - Expansión creativa de bordes utilizando los motores de vanguardia `Kontext Max` (máxima fidelidad) y `Kontext Fill` (ultra rápido).
+   - Presets de relación de aspecto (`1:1 Cuadrado`, `16:9 Apaisado`, `9:16 Vertical`) o márgenes manuales porcentuales independientes por lado.
+
+4. **📁 Historial de Creaciones IA (`HistoryScreen`)**
+   - Registro local persistente con miniaturas en alta velocidad de todos los archivos procesados.
+   - Rejilla adaptativa autoconfigurable (`LayoutBuilder`) y descarga o restauración a disco en un clic sin consumir créditos repetidos.
+
+---
+
+## 📂 Estructura del Código Fuente
+
+```text
+fal/
+└── flutter_app/                     # Base de código principal Flutter
+    ├── lib/
+    │   ├── core/
+    │   │   ├── controllers/         # AppController (Gestión de estado y persistencia de API Keys)
+    │   │   ├── models/              # Modelos de datos (HistoryItem, etc.)
+    │   │   ├── services/            # FalApiService (Conector HTTP con la API de Fal.ai)
+    │   │   ├── theme/               # AppColors (#14C38E, #F6F7F9), AppSpacing, AppShadows
+    │   │   └── widgets/             # SleekWidgets (ModernSlider, ModernUploadArea, SleekCard, etc.)
+    │   ├── features/
+    │   │   ├── home/                # HomeScreen (Navegación adaptable Drawer / Split Sidebar)
+    │   │   ├── upscaler/            # ToolUpscalerScreen (Vista Híbrida de Escalado)
+    │   │   ├── bg_remover/          # ToolBackgroundRemoverScreen (Vista Híbrida Eliminación de Fondo)
+    │   │   ├── outpainting/         # ToolOutpaintingScreen (Vista Híbrida Outpainting IA)
+    │   │   └── history/             # HistoryScreen (Galería y Gestión de Historial)
+    │   └── main.dart                # Punto de entrada e inicialización de Provider
+    ├── windows/                     # Proyecto nativo de compilación Windows C++
+    └── android/                     # Proyecto nativo de compilación Android Gradle
+```
+
+---
+
+## 🚀 Guía de Compilación e Instalación
+
+### Requisitos Previos
+- **[Flutter SDK](https://docs.flutter.dev/get-started/install)** (v3.24 o superior).
+- **[Visual Studio 2022](https://visualstudio.microsoft.com/)** con la carga de trabajo **"Desktop development with C++"** (obligatorio para compilar en Windows).
+- **[Android Studio](https://developer.android.com/studio)** o SDK de Android (para generar el archivo APK de Android).
+
+---
+
+### 💻 Compilar Ejecutable de Windows (`.exe`)
+
+1. Entra a la carpeta de la aplicación y actualiza las dependencias:
+   ```powershell
+   cd flutter_app
+   flutter pub get
+   ```
+2. Compila en modo producción (`Release`):
+   ```powershell
+   flutter build windows
+   ```
+3. **¿Dónde está el ejecutable final?**
+   El archivo listo para usar (y toda su carpeta de recursos) se genera en:
+   ```path
+   flutter_app\build\windows\x64\runner\Release\fal_studio.exe
    ```
 
-2. Instala las dependencias:
-   ```bash
-   npm install
+---
+
+### 📱 Compilar para Android (`APK Release`)
+
+1. Desde el directorio `flutter_app`, ejecuta:
+   ```powershell
+   flutter build apk --release
+   ```
+2. **¿Dónde está el APK final?**
+   El instalador de Android se genera en:
+   ```path
+   flutter_app\build\app\outputs\flutter-apk\app-release.apk
    ```
 
-3. (Opcional) Configura tus variables de entorno locales creando un archivo `.env` basado en `.env.example`:
-   ```bash
-   cp .env.example .env
-   ```
-   Agrega tu `FAL_KEY` al archivo `.env` si prefieres no ingresarla en la interfaz.
+---
 
-## 🚀 Uso
+## 🔐 Configuración de API Keys (FAL & GEMINI)
 
-### Desarrollo
+La suite requiere tu clave de API de Fal.ai para ejecutar los modelos de inteligencia artificial en la nube GPU:
+1. En el panel lateral o inferior, haz clic en el recuadro **"API Keys Fal & Gemini"**.
+2. Introduce tu **Fal.ai API Key** (puedes obtenerla desde [fal.ai/dashboard](https://fal.ai/dashboard)).
+3. (Opcional) Introduce tu **Gemini API Key**.
+4. Haz clic en **Guardar**. Las claves quedarán encriptadas y guardadas de manera persistente en tu dispositivo local.
 
-Para iniciar el servidor de desarrollo con recarga en caliente (Hot Module Replacement):
-```bash
-npm run dev
-```
+---
 
-### Producción
-
-Para compilar la aplicación para producción:
-```bash
-npm run build
-```
-
-Para previsualizar la compilación de producción de Vite:
-```bash
-npm run preview
-```
-
-Para iniciar un servidor de producción en el puerto `8081` (usando `serve`):
-```bash
-npm run start:prod
-```
-
-## 🔐 Configuración de la API Key
-
-Cuando abras la aplicación por primera vez, verás un campo en la barra superior para ingresar tu API Key de Fal.ai. Al ingresarla y hacer clic en "Guardar", la clave se almacenará en el `localStorage` de tu navegador para futuras sesiones.
-
-## 📄 Licencia
-
-ISC
+## 📄 Licencia y Créditos
+Proyecto desarrollado para el ecosistema multiplataforma **Flutter / Dart**, integrando modelos de IA generativa de **Fal.ai Studio**.
